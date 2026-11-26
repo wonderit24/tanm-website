@@ -8,6 +8,12 @@ Start here when opening this folder. The runnable browser preview lives in `tanm
 2. To close the background preview, double-click [`STOP-WEBSITE-PREVIEW.cmd`](STOP-WEBSITE-PREVIEW.cmd).
 3. If startup reports an error, check the logs in `.preview/` (`server-error.log` and `install-error.log`).
 
+## Deploy a public preview to Vercel
+
+[Import this repository into Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwonderit24%2Ftanm-website&root-directory=tanm-v1-patch-repaired%2Ffiles%2Fapps%2Fweb). Sign in to your Vercel account, choose the `wonderit24/tanm-website` repository, and keep the Root Directory as `tanm-v1-patch-repaired/files/apps/web`. Vercel detects Next.js and uses the app's package and lock files. Leave Build Command and Output Directory on their detected defaults, then select **Deploy**.
+
+This publishes the public website preview. The API and PostgreSQL database are not deployable from this extracted patch workspace, so authentication, forms, live content, giving, and admin features will need the API and database configured and deployed separately. Do not add database credentials or payment secrets for this preview.
+
 The homepage is `app/page.tsx` in the web app, and public routes can be previewed without the API. The website source, API source, and PostgreSQL schema are present. However, this extracted patch package is not a complete runnable platform checkout: the API package manifest, Prisma migrations, and local PostgreSQL service are absent here. So login, live database content, forms, giving, and admin data are not connected in this preview. Follow the source installation guide only after restoring the full platform repository and provisioning a development database; do not apply migrations against a live database from this extracted patch.
 
 ## Where things belong

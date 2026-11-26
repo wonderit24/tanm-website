@@ -1,5 +1,6 @@
 # Local web preview output and dependencies
 .preview/
+.vercel/
 tanm-v1-patch-repaired/files/apps/web/node_modules/
 tanm-v1-patch-repaired/files/apps/web/.next/
 tanm-v1-patch-repaired/files/apps/web/AGENTS.md

@@ -6,6 +6,10 @@ This is the public Next.js website. For the shortest start guide, use the worksp
 
 From the workspace root, double-click `START-WEBSITE-PREVIEW.cmd`. It installs the web dependencies on first run, launches the preview in the background, and opens <http://127.0.0.1:3000> when ready. Double-click `STOP-WEBSITE-PREVIEW.cmd` to stop it. Startup logs are written to the root `.preview/` folder. For manual development, run `npm install` and `npm run dev` in this directory.
 
+## Deploy on Vercel
+
+Import the GitHub repository with the Vercel link in the workspace root README. Set **Root Directory** to this app directory (`tanm-v1-patch-repaired/files/apps/web`) and keep Vercel's detected Next.js build settings. `API_URL` and `NEXT_PUBLIC_API_URL` are only needed when a separately deployed API is available; without it, this deployment renders the public pages with default copy and empty states.
+
 ## Route map
 
 | Route | Purpose |
