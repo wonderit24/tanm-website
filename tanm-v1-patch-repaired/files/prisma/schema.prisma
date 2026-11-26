@@ -1,0 +1,597 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =====================================================================
+// EXISTING MODELS (preserved; changes are additive only)
+// =====================================================================
+
+model User {
+  id                      String                   @id @default(cuid())
+  email                   String                   @unique
+  passwordHash            String
+  firstName               String?
+  lastName                String?
+  isActive                Boolean                  @default(true)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  partnershipApplications PartnershipApplication[]
+  userRoles               UserRole[]
+  reviewedApplications    PartnershipApplication[] @relation("ApplicationReviewer")
+  partner                 Partner?
+
+  // --- V1 additions ---
+  phone                  String?
+  lastLoginAt            DateTime?
+  refreshTokens          RefreshToken[]
+  passwordResetTokens    PasswordResetToken[]
+  eventRegistrations     EventRegistration[]
+  givingIntents          GivingIntent[]
+  donatedRecords         GivingRecord[]       @relation("GivingDonor")
+  submittedGivingRecords GivingRecord[]       @relation("GivingSubmitter")
+  verifiedGivingRecords  GivingRecord[]       @relation("GivingVerifier")
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  uploadedAssets         MediaAsset[]
+}
+
+model PartnershipApplication {
+  id          String    @id @default(cuid())
+  applicantId String
+  applicant   User      @relation(fields: [applicantId], references: [id], onDelete: Restrict)
+  status      String    @default("SUBMITTED")
+  motivation  String?
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  reviewerId  String?
+  reviewer    User?     @relation("ApplicationReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  reviewNotes String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([applicantId])
+  @@index([status, submittedAt])
+  @@index([reviewerId])
+  partner     Partner?
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  userRoles   UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  grantedAt    DateTime   @default(now())
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Partner {
+  id            String                @id @default(cuid())
+  userId        String                @unique
+  applicationId String                @unique
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  application   PartnershipApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  // --- V1 additions ---
+  status        String                @default("ACTIVE") // ACTIVE | SUSPENDED
+  commitments   PartnershipCommitment[]
+  givingRecords GivingRecord[]
+}
+
+// =====================================================================
+// V1 ADDITIONS: AUTH SUPPORT
+// =====================================================================
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// =====================================================================
+// V1 ADDITIONS: PARTNERSHIP COMMITMENTS (informational only, never a debt)
+// =====================================================================
+
+model PartnershipCommitment {
+  id        String   @id @default(cuid())
+  partnerId String
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  frequency String // MONTHLY | QUARTERLY | ANNUALLY | ONE_TIME | FLEXIBLE
+  amount    Decimal? @db.Decimal(14, 2)
+  currency  String   @default("NGN")
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([partnerId])
+}
+
+// =====================================================================
+// V1 ADDITIONS: GIVING (intent -> payment transaction -> record -> receipt)
+// =====================================================================
+
+model GivingIntent {
+  id           String               @id @default(cuid())
+  userId       String?
+  user         User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  donorName    String?
+  donorEmail   String?
+  amount       Decimal              @db.Decimal(14, 2)
+  currency     String               @default("NGN")
+  purpose      String
+  purposeRefId String?
+  note         String?
+  status       String               @default("CREATED") // CREATED | PAYMENT_STARTED | COMPLETED | FAILED | EXPIRED
+  reference    String               @unique
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  transactions PaymentTransaction[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model PaymentTransaction {
+  id                String         @id @default(cuid())
+  intentId          String
+  intent            GivingIntent   @relation(fields: [intentId], references: [id], onDelete: Restrict)
+  provider          String
+  providerReference String         @unique
+  amount            Decimal        @db.Decimal(14, 2)
+  currency          String         @default("NGN")
+  status            String         @default("PENDING") // PENDING | SUCCESS | FAILED | FLAGGED
+  authorizationUrl  String?
+  channel           String?
+  paidAt            DateTime?
+  verifiedAt        DateTime?
+  failureReason     String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  givingRecord      GivingRecord?
+
+  @@index([intentId])
+  @@index([status])
+}
+
+model PaymentWebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventKey    String    @unique
+  eventType   String
+  reference   String?
+  payload     Json
+  // RECEIVED -> PROCESSING -> PROCESSED | FAILED (FAILED and expired PROCESSING leases are re-claimed on redelivery)
+  status      String    @default("RECEIVED")
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  lastError   String?
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  outcome     String?
+
+  @@index([status, receivedAt])
+  @@index([reference])
+}
+
+model GivingRecord {
+  id            String              @id @default(cuid())
+  donorUserId   String?
+  donor         User?               @relation("GivingDonor", fields: [donorUserId], references: [id], onDelete: SetNull)
+  partnerId     String?
+  partner       Partner?            @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  source        String // ELECTRONIC | MANUAL
+  transactionId String?             @unique
+  transaction   PaymentTransaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  amount        Decimal             @db.Decimal(14, 2)
+  currency      String              @default("NGN")
+  givenOn       DateTime
+  purpose       String
+  purposeRefId  String?
+  method        String // CARD | BANK_TRANSFER | CASH | OTHER | ONLINE
+  reference     String?
+  proofAssetId  String?
+  proofAsset    MediaAsset?         @relation(fields: [proofAssetId], references: [id], onDelete: SetNull)
+  notes         String?
+  status        String              @default("PENDING_VERIFICATION") // PENDING_VERIFICATION | VERIFIED | CORRECTION_REQUESTED | REJECTED
+  submittedById String?
+  submittedBy   User?               @relation("GivingSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  verifiedById  String?
+  verifiedBy    User?               @relation("GivingVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedAt    DateTime?
+  reviewNotes   String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  receipt       Receipt?
+
+  @@index([donorUserId, status])
+  @@index([status, givenOn])
+  @@index([partnerId])
+}
+
+model Receipt {
+  id             String       @id @default(cuid())
+  number         String       @unique
+  givingRecordId String       @unique
+  givingRecord   GivingRecord @relation(fields: [givingRecordId], references: [id], onDelete: Restrict)
+  issuedAt       DateTime     @default(now())
+}
+
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+// =====================================================================
+// V1 ADDITIONS: MINISTRIES, EVENTS, CAMPAIGNS, SERIES
+// =====================================================================
+
+model Ministry {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  summary     String?
+  description String?
+  imageUrl    String?
+  isActive    Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  events      Event[]
+  mediaItems  MediaItem[]
+  resources   Resource[]
+}
+
+model Campaign {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String?
+  imageUrl    String?
+  startsOn    DateTime?
+  endsOn      DateTime?
+  status      String      @default("DRAFT")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  events      Event[]
+  mediaItems  MediaItem[]
+  resources   Resource[]
+  testimonies Testimony[]
+}
+
+model Series {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String?
+  imageUrl    String?
+  status      String      @default("DRAFT")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  mediaItems  MediaItem[]
+  resources   Resource[]
+}
+
+model Event {
+  id                   String              @id @default(cuid())
+  slug                 String              @unique
+  title                String
+  description          String?
+  imageUrl             String?
+  startsAt             DateTime
+  endsAt               DateTime?
+  location             String?
+  organizer            String?
+  ministryId           String?
+  ministry             Ministry?           @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  campaignId           String?
+  campaign             Campaign?           @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  registrationEnabled  Boolean             @default(false)
+  capacity             Int?
+  registrationDeadline DateTime?
+  status               String              @default("DRAFT") // DRAFT | PUBLISHED | REGISTRATION_OPEN | REGISTRATION_CLOSED | COMPLETED | ARCHIVED
+  createdById          String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  registrations        EventRegistration[]
+  mediaItems           MediaItem[]
+  resources            Resource[]
+  testimonies          Testimony[]
+
+  @@index([status, startsAt])
+}
+
+model EventRegistration {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status    String   @default("REGISTERED") // REGISTERED | CANCELLED | ATTENDED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+// =====================================================================
+// V1 ADDITIONS: MEDIA, RESOURCES, TESTIMONIES
+// =====================================================================
+
+model MediaAsset {
+  id            String         @id @default(cuid())
+  storageKey    String         @unique
+  originalName  String
+  mimeType      String
+  sizeBytes     Int
+  kind          String // IMAGE | AUDIO | VIDEO | DOCUMENT
+  visibility    String         @default("PUBLIC") // PUBLIC | PRIVATE
+  uploadedById  String?
+  uploadedBy    User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  mediaFiles    MediaItem[]    @relation("MediaFile")
+  mediaThumbs   MediaItem[]    @relation("MediaThumb")
+  resources     Resource[]
+  givingProofs  GivingRecord[]
+}
+
+model MediaItem {
+  id               String      @id @default(cuid())
+  slug             String      @unique
+  type             String // MESSAGE | VIDEO | AUDIO | PHOTO | REEL | EXCERPT
+  title            String
+  description      String?
+  speaker          String?
+  topic            String?
+  scripture        String?
+  status           String      @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | PUBLISHED | ARCHIVED
+  publishedAt      DateTime?
+  fileAssetId      String?
+  fileAsset        MediaAsset? @relation("MediaFile", fields: [fileAssetId], references: [id], onDelete: SetNull)
+  thumbnailAssetId String?
+  thumbnailAsset   MediaAsset? @relation("MediaThumb", fields: [thumbnailAssetId], references: [id], onDelete: SetNull)
+  externalUrl      String?
+  eventId          String?
+  event            Event?      @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  ministryId       String?
+  ministry         Ministry?   @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  seriesId         String?
+  series           Series?     @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  campaignId       String?
+  campaign         Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  involvesMinors   Boolean     @default(false)
+  consentConfirmed Boolean     @default(false)
+  createdById      String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([type])
+}
+
+model Resource {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  type        String // DEVOTIONAL | STUDY_GUIDE | DOCUMENT | LINK | OTHER
+  summary     String?
+  body        String?
+  access      String      @default("PUBLIC") // PUBLIC | REGISTERED | PARTNERS
+  status      String      @default("DRAFT")
+  publishedAt DateTime?
+  fileAssetId String?
+  fileAsset   MediaAsset? @relation(fields: [fileAssetId], references: [id], onDelete: SetNull)
+  ministryId  String?
+  ministry    Ministry?   @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  seriesId    String?
+  series      Series?     @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  campaignId  String?
+  campaign    Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  eventId     String?
+  event       Event?      @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Testimony {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  title            String
+  authorName       String
+  body             String
+  status           String    @default("DRAFT")
+  involvesMinors   Boolean   @default(false)
+  consentConfirmed Boolean   @default(false)
+  eventId          String?
+  event            Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  campaignId       String?
+  campaign         Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+// =====================================================================
+// V1 ADDITIONS: CMS
+// =====================================================================
+
+model Page {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  body           String
+  seoTitle       String?
+  seoDescription String?
+  status         String    @default("DRAFT")
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model ContentSection {
+  id        String   @id @default(cuid())
+  pageKey   String
+  key       String
+  title     String?
+  body      String?
+  data      Json?
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([pageKey, key])
+}
+
+model Announcement {
+  id          String    @id @default(cuid())
+  title       String
+  body        String
+  isImportant Boolean   @default(false)
+  status      String    @default("DRAFT")
+  startsOn    DateTime?
+  endsOn      DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model LeadershipMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String?
+  imageUrl  String?
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String?
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  status    String   @default("NEW") // NEW | HANDLED
+  createdAt DateTime @default(now())
+}
+
+// =====================================================================
+// V1 ADDITIONS: NOTIFICATIONS AND AUDIT
+// =====================================================================
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String
+  title       String
+  body        String
+  linkUrl     String?
+  readAt      DateTime?
+  emailStatus String    @default("NONE") // NONE | SENT | FAILED | SKIPPED
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorId       String?
+  actor         User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action        String
+  entityType    String
+  entityId      String?
+  previousState Json?
+  newState      Json?
+  metadata      Json?
+  ipAddress     String?
+  createdAt     DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+}

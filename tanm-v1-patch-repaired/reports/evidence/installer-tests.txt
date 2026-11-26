@@ -1,0 +1,102 @@
+# Installer/rollback suite: 17 scenarios on disposable copies of YOUR repository (extracted from tanm-share.rar)
+
+# 1. dry-run changes nothing
+  PASS exit 0
+  PASS repository byte-identical after dry run
+  PASS no backup folder / marker created
+  PASS says nothing was written
+  PASS plan reports 16 replaced files
+
+# 2. apply installs exactly the patch
+  PASS exit 0
+  PASS only patch files, package.json, .gitignore and the marker changed
+  PASS every patch file installed with the exact expected checksum
+  PASS all 46 other existing project files are byte-identical (migrations, prisma.config.ts, jwt.strategy, guards, specs, configs, lockfile)
+  PASS existing migrations untouched and the new migration was NOT installed automatically
+  PASS no .env created or read
+  PASS package.json: every key except "scripts" identical (dependencies preserved)
+  PASS package.json: existing scripts kept, placeholder test replaced, new scripts added
+  PASS .gitignore: original content preserved, lines appended
+  PASS backup MANIFEST.json written
+  PASS backup lists exactly 16 replaced source files
+  PASS every backed-up original matches its recorded checksum
+
+# 3. verify-install reflects the real installed state
+  PASS fails until the required "helmet" dependency is added (honest)
+  PASS passes once helmet is declared
+  PASS detects a tampered patch file
+
+# 4. a second apply is refused
+  PASS refused with a clear message
+  PASS nothing changed
+
+# 5. rollback restores the repository byte-for-byte
+  PASS rollback --dry-run exits 0
+  PASS rollback exit 0
+  PASS tree identical to the original (files AND directories)
+  PASS marker removed
+  PASS directories created by the patch were removed, and your pre-existing (empty) docs/ folder was kept
+  PASS backup folder kept for you to delete
+
+# 6. apply -> rollback -> apply cycle works again
+  PASS second install after rollback succeeds
+  PASS and rolls back to the original again
+
+# 7. dirty git tree is refused
+  PASS refused
+  PASS nothing changed
+
+# 8. locally modified baseline file: refused, and --force never loses your version
+  PASS refused and names the file
+  PASS nothing changed
+  PASS --force proceeds
+  PASS your version is preserved in the backup
+  PASS rollback restores YOUR modified version
+
+# 9. incompatible schema is detected before anything is written
+  PASS refused, naming the conflicting model
+  PASS nothing changed
+  PASS a custom extra FIELD on an existing model is also detected
+
+# 10. a file the patch would create that already exists is a conflict
+  PASS refused, naming docs/INSTALLATION-GUIDE.md
+  PASS --force backs up the existing file
+  PASS rollback restores it
+
+# 11. failure halfway through is rolled back automatically
+  PASS reports a rolled-back failure
+  PASS repository identical to the original after the failed install
+  PASS also clean when it fails very early
+
+# 12. rollback protects work you did after installing
+  PASS rollback completes
+  PASS a patch-created file you edited is KEPT, not deleted
+  PASS and says so
+  PASS replaced file restored to the original
+  PASS your post-install edit was saved before overwriting
+  PASS unrelated files are never touched
+
+# 13. a corrupt backup is refused
+  PASS rollback refuses to restore from a corrupt backup
+
+# 14. wrong folder / not the TANM repository
+  PASS refused with a clear message
+
+# 15. package.json formatting and custom scripts are preserved
+  PASS your existing scripts (even test/build) are NOT overwritten
+  PASS missing scripts added
+  PASS CRLF line endings and 4-space indent preserved
+
+# 16. add-migration is explicit, non-destructive and idempotent
+  PASS refused before the patch is installed / without confirmation
+  PASS requires --confirm-reviewed
+  PASS copies the migration file
+  PASS changes nothing else
+  PASS idempotent
+  PASS migration file is byte-identical to the reviewed one
+
+# 17. works without git (file backup is the safety net)
+  PASS applies with a warning
+  PASS and rolls back byte-for-byte
+
+RESULT: 65 passed, 0 failed, 65 total

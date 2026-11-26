@@ -1,0 +1,17 @@
+PASS  API TypeScript syntax (source + tests)
+PASS  Web TypeScript/TSX syntax
+PASS  node --check apps/api/prisma/seed.mjs
+PASS  node --check tools/tanm-installer.mjs
+PASS  patch-manifest.json is valid JSON
+PASS  no unused imports in application or test code  [[]]
+PASS  no non-ASCII characters in any shipped file (the original layout.tsx failure cannot recur)  [[]]
+PASS  no secrets or credentials in shipped files  [[]]
+PASS  no .env file in the package
+PASS  Prisma schema: all 34 models, every relation has its back-side  [[]]
+PASS  existing Prisma models/fields all preserved, none altered  [([], [])]
+PASS  generator reproduces the 5 existing migrations exactly (calibration)
+PASS  existing migrations + new migration == final schema.prisma
+PASS  migration (107 statements) contains no destructive or data-changing statement  [[]]
+PASS  SQL engine (SQLite) accepts all 86 CREATE TABLE/INDEX statements
+PASS  all 19 permissions present in the seed
+PASS  every API path the web app calls exists on the backend (66 routes)  [[]]

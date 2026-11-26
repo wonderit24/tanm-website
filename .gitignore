@@ -1,0 +1,19 @@
+# Local web preview output and dependencies
+.preview/
+tanm-v1-patch-repaired/files/apps/web/node_modules/
+tanm-v1-patch-repaired/files/apps/web/.next/
+tanm-v1-patch-repaired/files/apps/web/AGENTS.md
+tanm-v1-patch-repaired/files/apps/web/out/
+tanm-v1-patch-repaired/files/apps/web/coverage/
+
+# Local credentials and machine-specific files
+**/.env
+**/.env.local
+**/.env.*.local
+!.env.example
+
+# Editor and operating-system noise
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

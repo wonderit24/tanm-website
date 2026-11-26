@@ -1,0 +1,5 @@
+modules: 16 (6 global); constructor dependencies checked: 73
+modules: AppModule, AuditModule, AuthModule, CmsModule, EventsModule, GivingModule, MailModule, MediaModule, NotificationsModule, PartnersModule, PartnershipModule, PrismaModule, ReportsModule, SearchModule, StorageModule, UsersModule
+DEPENDENCY INJECTION PROBLEMS: none
+modules defined but not imported by AppModule (their controllers would be unreachable): none
+controllers not registered in any module: none

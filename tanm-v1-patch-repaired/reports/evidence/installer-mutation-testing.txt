@@ -1,0 +1,12 @@
+KILLED   I1 schema compatibility check disabled (1 failing; FAIL refused, naming the conflicting model)
+KILLED   I2 backup checksum not verified before restore (1 failing; FAIL rollback refuses to restore from a corrupt backup)
+KILLED   I3 rollback deletes files you edited after install (999 failing; )
+KILLED   I4 dirty git tree not enforced (2 failing; FAIL refused)
+KILLED   I5 locally-modified files overwritten without --force (6 failing; FAIL refused and names the file)
+KILLED   I6 dry-run still writes (3 failing; FAIL repository byte-identical after dry run)
+KILLED   I7 no automatic rollback on failure (2 failing; FAIL repository identical to the original after the failed install :: apps/api/prisma/seed)
+KILLED   I8 post-install edits not saved before restore (999 failing; )
+KILLED   I9 created directories not removed (5 failing; FAIL tree identical to the original (files AND directories) :: apps/api/src/audit/,apps/ap)
+KILLED   I10 package.json existing scripts overwritten (1 failing; FAIL your existing scripts (even test/build) are NOT overwritten)
+
+INSTALLER MUTATION SCORE: 10/10 killed

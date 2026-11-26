@@ -1,0 +1,247 @@
+# API specs (patched repo + framework stand-ins) - 2026-11-03T22:03:55Z
+# 22 spec files
+
+# src/audit/audit.service.spec.ts
+  PASS sanitizeForAudit > strips secrets at any depth
+  PASS sanitizeForAudit > makes dates and decimals JSON-safe
+  PASS toAuditData: Prisma cannot store a plain null in a JSON column > omits empty state fields instead of sending null
+  PASS toAuditData: Prisma cannot store a plain null in a JSON column > writes successfully to a database that enforces the rule (regression test for the null-JSON defect)
+  PASS AuditService > record() swallows storage errors by default but rethrows in strict mode
+  PASS AuditService > recordTx() NEVER swallows errors, so the caller's transaction rolls back
+
+# src/auth/auth.password-reset.spec.ts
+  PASS password reset > does not reveal whether an email exists: identical response, and no email or token for unknown addresses
+  PASS password reset > stores only a hash of the token, and a valid token sets the new password exactly once
+  PASS password reset > rejects expired and unknown tokens
+  PASS password reset > a reset or password change signs the user out everywhere (refresh tokens revoked)
+  PASS password reset > deactivated accounts get no reset token
+
+# src/auth/auth.service.spec.ts
+  PASS refresh token rotation > rotates a valid token: revokes the old one and issues a new one
+  PASS refresh token rotation > stores only a hash of the token
+  PASS refresh token rotation > rejects unknown, expired and inactive-user tokens
+  PASS refresh token rotation > treats re-use of an old revoked token as theft and revokes every session
+  PASS refresh token rotation > tolerates a near-simultaneous refresh from a second tab without revoking everything
+
+# src/auth/jwt.strategy.spec.ts
+  PASS JwtStrategy > accepts an active account
+  PASS JwtStrategy > rejects a deactivated account
+  PASS JwtStrategy > rejects an account that no longer exists
+
+# src/auth/permissions.guard.spec.ts
+  PASS PermissionsGuard > rejects routes without configured permissions
+  PASS PermissionsGuard > rejects users without the required permission
+  PASS PermissionsGuard > allows users with the required permission
+
+# src/auth/rbac-sync.spec.ts
+  PASS RBAC definitions stay in sync with the seed > seeds every permission key defined in constants.ts
+  PASS RBAC definitions stay in sync with the seed > seeds every role defined in constants.ts
+  PASS RBAC definitions stay in sync with the seed > gives Super Admin every permission
+  PASS RBAC definitions stay in sync with the seed > keeps financial verification away from content and event roles
+  PASS RBAC definitions stay in sync with the seed > only the Finance Officer (and Super Admin) can verify giving
+
+# src/cms/content.service.spec.ts
+  PASS ContentService permissions and workflow > refuses writes without the manage permission
+  PASS ContentService permissions and workflow > lets a manager submit for review but not publish without publish rights
+  PASS ContentService permissions and workflow > publishes with publish rights and stamps publishedAt
+  PASS ContentService permissions and workflow > blocks publishing minors-related media without consent
+  PASS ContentService permissions and workflow > rejects invalid event lifecycle jumps and opening without registration enabled
+  PASS ContentService permissions and workflow > refuses to delete published content
+  PASS ContentService restricted resources > lists only PUBLIC resources for anonymous visitors (private items never appear in lists or search)
+  PASS ContentService restricted resources > adds REGISTERED for signed-in users but not PARTNERS or STAFF
+  PASS ContentService restricted resources > adds PARTNERS for active partners
+  PASS ContentService restricted resources > adds STAFF only for people holding an admin permission
+  PASS ContentService restricted resources > a direct link to a locked resource reveals only its title (no summary, body or file)
+  PASS ContentService restricted resources > unlocks a members-only resource for a signed-in user
+
+# src/cms/content.validate.spec.ts
+  PASS validateFields > accepts valid input and trims strings
+  PASS validateFields > rejects fields that are not whitelisted (cannot set status, id or timestamps)
+  PASS validateFields > requires required fields on create but not on update
+  PASS validateFields > rejects invalid enum values
+  PASS validateFields > rejects javascript: and data: URLs
+  PASS validateFields > enforces length limits
+  PASS validateFields > converts valid dates and rejects bad ones
+  PASS validateFields > rejects non-integer numbers for int fields
+  PASS clearing optional fields > sets nullable columns to null when cleared
+  PASS clearing optional fields > never sends NULL for NOT NULL columns (plain ints, enums, JSON): the field is left unchanged
+  PASS diffFields > reports only changed fields and clips long strings
+
+# src/common/rate-limit.guard.spec.ts
+  PASS RateLimitGuard > allows requests up to the limit then answers 429
+  PASS RateLimitGuard > counts each client separately
+  PASS RateLimitGuard > can be disabled for local load tests
+
+# src/common/workflow.spec.ts
+  PASS content workflow > allows the normal editorial path
+  PASS content workflow > blocks invalid jumps
+  PASS content workflow > rejects unknown source statuses
+  PASS consent for sensitive content > blocks publishing content involving minors without confirmed consent
+  PASS consent for sensitive content > always requires consent for testimonies
+  PASS consent for sensitive content > does not block moves that are not approval or publication
+
+# src/events/events.service.spec.ts
+  PASS assertCanRegister > allows registration on an open event with room
+  PASS assertCanRegister > rejects when registration is not open or not enabled
+  PASS assertCanRegister > rejects after the deadline
+  PASS assertCanRegister > rejects when the event is full
+  PASS assertCanRegister > rejects events that already happened
+  PASS EventsService.remindRegistrants > notifies every registered attendee and audits the send
+  PASS EventsService.remindRegistrants > refuses reminders for past or unpublished events
+  PASS EventsService.exportCsv > neutralises spreadsheet formula injection in exported names and emails
+
+# src/giving/giving.atomicity.spec.ts
+  PASS manual giving: review is atomic with its mandatory audit entry > verify: status, receipt, audit entry and notification all commit together; email goes out only after commit
+  PASS manual giving: review is atomic with its mandatory audit entry > if the audit entry cannot be written, the verification is rolled back completely
+  PASS manual giving: review is atomic with its mandatory audit entry > reject and request-correction are equally atomic, and notes are mandatory
+  PASS manual giving: review is atomic with its mandatory audit entry > a person can never verify their own gift, and the record is left untouched
+  PASS manual giving: review is atomic with its mandatory audit entry > double verification (two reviewers at once) issues exactly one receipt
+  PASS manual giving: review is atomic with its mandatory audit entry > concurrent verifications of different gifts get distinct, gap-free receipt numbers
+  PASS manual giving: review is atomic with its mandatory audit entry > manual gifts stay unverified, outside totals and statements, until verified
+  PASS manual giving: submission, resubmission and eligibility > submission and its audit entry are atomic
+  PASS manual giving: submission, resubmission and eligibility > only ACTIVE partners can record offline gifts
+  PASS manual giving: submission, resubmission and eligibility > correction request -> resubmission -> verification, with every step audited
+  PASS manual giving: submission, resubmission and eligibility > resubmission is only possible while a correction is requested
+  PASS financial corrections > require a reason, and record previous values, new values and the reason in the audit log
+  PASS financial corrections > if the audit entry cannot be written the correction is rolled back and the old value stands
+  PASS financial corrections > provider-confirmed amounts and dates can never be changed
+  PASS payment settlement is atomic with audit and notification > a failing notification write also rolls the whole settlement back
+  PASS payment settlement is atomic with audit and notification > a guest gift (no account) is recorded without a notification and without creating a partner or user
+  PASS payment settlement is atomic with audit and notification > giving by a registered user does not make them a partner, and a partner keeps their partner link
+
+# src/giving/giving.rules.spec.ts
+  PASS evaluateCharge (trusted provider confirmation) > accepts a success whose amount and currency match
+  PASS evaluateCharge (trusted provider confirmation) > flags a success with a different amount instead of recording it
+  PASS evaluateCharge (trusted provider confirmation) > flags a success in a different currency
+  PASS evaluateCharge (trusted provider confirmation) > flags a success with no amount at all
+  PASS evaluateCharge (trusted provider confirmation) > treats failed/abandoned as FAILED
+  PASS evaluateCharge (trusted provider confirmation) > leaves unknown statuses pending
+  PASS evaluateCharge (trusted provider confirmation) > handles decimal amounts without float drift
+  PASS gift input rules > rejects amounts outside the allowed range or with extra decimals
+  PASS gift input rules > rejects dates far in the future
+  PASS gift input rules > formats receipt numbers with zero padding
+  PASS assertReviewAllowed (manual giving review) > lets a different reviewer verify a pending manual record
+  PASS assertReviewAllowed (manual giving review) > blocks self-verification (separation of duties)
+  PASS assertReviewAllowed (manual giving review) > refuses to review electronic records
+  PASS assertReviewAllowed (manual giving review) > does not allow re-verifying a verified record
+  PASS assertReviewAllowed (manual giving review) > requires notes to reject or request correction
+  PASS assertReviewAllowed (manual giving review) > allows rejecting a record awaiting correction
+
+# src/giving/giving.webhook.spec.ts
+  PASS Paystack webhook: signature > rejects an invalid signature before anything is stored
+  PASS Paystack webhook: signature > rejects a missing raw body
+  PASS Paystack webhook: signature > rejects a signed but malformed payload
+  PASS Paystack webhook: settlement > a successful payment creates exactly one VERIFIED record, one receipt, and a PROCESSED event
+  PASS Paystack webhook: settlement > uses the provider verification result, not the webhook body (a lying payload cannot create a gift)
+  PASS Paystack webhook: settlement > flags a wrong amount and never recognises it
+  PASS Paystack webhook: settlement > flags a wrong currency
+  PASS Paystack webhook: settlement > a mismatching provider reference is treated as a processing failure (retryable), not a gift
+  PASS Paystack webhook: settlement > a failed payment is recorded as FAILED, not as giving; a LATER successful retry of the same payment still settles
+  PASS Paystack webhook: settlement > a payment still pending at the provider is NOT recognised and the delivery fails so it is retried
+  PASS Paystack webhook: settlement > acknowledges (without retry) a reference that is not ours, and events we do not act on
+  PASS Paystack webhook: duplicates, concurrency, retry > a duplicate delivery of a processed event is acknowledged and does nothing
+  PASS Paystack webhook: duplicates, concurrency, retry > the same payment delivered under a DIFFERENT event id cannot be counted twice
+  PASS Paystack webhook: duplicates, concurrency, retry > many concurrent deliveries of one event create exactly one gift; the others are told to retry or see a duplicate
+  PASS Paystack webhook: duplicates, concurrency, retry > webhook and the browser-return verification racing on one payment settle it once
+  PASS Paystack webhook: duplicates, concurrency, retry > a failed attempt leaves the event FAILED and an error response; the redelivery then completes it
+  PASS Paystack webhook: duplicates, concurrency, retry > the event is NEVER marked PROCESSED before the business transaction has succeeded
+  PASS Paystack webhook: duplicates, concurrency, retry > a crash after the gift was recorded but before the event was marked processed is safe to retry
+  PASS Paystack webhook: duplicates, concurrency, retry > respects a live processing lease but takes over an expired one (crashed worker)
+  PASS Payment safety nets > the database itself refuses a second giving record for the same payment transaction
+  PASS Payment safety nets > an unconfirmed payment is not recognised giving
+  PASS Payment safety nets > persists the intent and a PENDING transaction BEFORE contacting the provider
+  PASS Payment safety nets > marks the payment FAILED if the provider cannot start it, and refuses when the provider is not configured
+  PASS Payment safety nets > validates the gift amount and purpose reference server-side
+
+# src/notifications/notifications.controller.spec.ts
+  PASS broadcast permissions > lets a Communications Manager message everyone and audits it
+  PASS broadcast permissions > lets a Partnership Officer message partners only
+  PASS broadcast permissions > blocks everyone else
+
+# src/partners/partners.service.spec.ts
+  PASS partner portal access > denies users who are not partners (an account or a gift does not make you a partner)
+  PASS partner portal access > denies suspended partners
+  PASS partner portal access > allows active partners
+  PASS partnership commitments are informational > creates a commitment without any obligation fields and audits it
+  PASS partnership commitments are informational > rejects non-positive amounts
+  PASS partnership commitments are informational > refuses commitments from non-partners
+
+# src/partnership/partnership.service.spec.ts
+  PASS PartnershipService review > moves a submitted application into review without creating a partner
+  PASS PartnershipService review > creates a partner when an application is approved
+  PASS PartnershipService review > rejects a review when the application does not exist
+  PASS PartnershipService review > rejects an invalid transition from APPROVED
+  PASS PartnershipService review > propagates partner creation errors so the transaction can roll back
+
+# src/partnership/partnership.workflow.spec.ts
+  PASS partnership: submission > creates a SUBMITTED application with an audit entry and a notification, atomically
+  PASS partnership: submission > refuses a second active application, even when submitted simultaneously
+  PASS partnership: submission > a declined applicant may apply again
+  PASS partnership: submission > if the audit entry fails, no application exists and no email is sent
+  PASS partnership: review transitions > approval creates exactly one partner, records reviewer, audit and notification, and emails after commit
+  PASS partnership: review transitions > allowed non-final transitions do not create a partner
+  PASS partnership: review transitions > rejects invalid transitions and leaves everything untouched
+  PASS partnership: review transitions > a declined application cannot later be approved
+  PASS partnership: review transitions > unknown applications are not found
+  PASS partnership: review transitions > nobody can approve their own application
+  PASS partnership: concurrency > simultaneous approvals produce exactly one partner and one approval
+  PASS partnership: concurrency > an approval racing a decline cannot leave a partner behind a declined application
+  PASS partnership: failures roll everything back and send nothing > partner creation failure rolls back the approval, audit entry and notification
+  PASS partnership: failures roll everything back and send nothing > mandatory audit failure rolls back the whole review, including the partner
+  PASS partnership: failures roll everything back and send nothing > an applicant who is already a partner cannot get a second partner record (uniqueness is enforced)
+
+# src/payments/paystack.provider.spec.ts
+  PASS isValidPaystackSignature > accepts a correctly signed body
+  PASS isValidPaystackSignature > rejects a tampered body
+  PASS isValidPaystackSignature > rejects a signature made with another secret
+  PASS isValidPaystackSignature > rejects missing signature or missing secret
+  PASS isValidPaystackSignature > rejects wrong-length signatures without throwing
+
+# src/storage/storage.service.spec.ts
+  PASS upload validation > recognises genuine file signatures
+  PASS upload validation > rejects content that does not match the declared type
+  PASS upload validation > accepts a valid image
+  PASS upload validation > rejects missing files, disallowed types, wrong kinds and oversize files
+  PASS upload validation > rejects a PDF-labelled file whose content is something else
+  PASS storage path safety > refuses to read outside the upload directory
+
+# src/users/users.service.spec.ts
+  PASS UsersService.setRoles > lets a Super Admin change roles; the change and its audit entry commit together
+  PASS UsersService.setRoles > rolls the role change back if the audit entry cannot be written
+  PASS UsersService.setRoles > stops a non-Super-Admin from granting Super Admin
+  PASS UsersService.setRoles > stops a Super Admin from removing their own Super Admin role (lock-out)
+  PASS UsersService.setRoles > rejects unknown role names
+  PASS UsersService.setActive > prevents deactivating your own account
+  PASS UsersService.setActive > deactivation revokes sessions, and rolls back entirely if the audit entry fails
+
+# test/journeys.spec.ts
+  PASS A. a new user registers and logs in > registers with a normalised email and never exposes or stores the plain password
+  PASS A. a new user registers and logs in > rejects a duplicate email
+  PASS A. a new user registers and logs in > logs in with the right password only; unknown email and wrong password are indistinguishable
+  PASS A. a new user registers and logs in > a deactivated account cannot log in
+  PASS A. a new user registers and logs in > refresh tokens are stored only as hashes and rotate
+  PASS A. a new user registers and logs in > a fresh account has no roles, no permissions and no partner record
+  PASS B-D. partnership application, officer review, exactly one partner > B: the user submits an application
+  PASS B-D. partnership application, officer review, exactly one partner > C: only a holder of the permission passes the real guard; the officer then reviews
+  PASS B-D. partnership application, officer review, exactly one partner > D: approval produced exactly one partner, linked to the applicant, ACTIVE
+  PASS F-I. online giving through to a single recognised gift > F: initiating a gift creates a pending intent and transaction and records no giving yet
+  PASS F-I. online giving through to a single recognised gift > G: a successful Paystack payment creates exactly one VERIFIED record linked to the partner, plus a receipt
+  PASS F-I. online giving through to a single recognised gift > H: a duplicate webhook delivery does not duplicate the gift
+  PASS F-I. online giving through to a single recognised gift > I: a failed delivery can be retried and then completes exactly once
+  PASS J-L. manual giving, corrections and audit rollback > J: a manual gift stays unverified until a different authorised person verifies it
+  PASS J-L. manual giving, corrections and audit rollback > K: a correction needs a reason and leaves a mandatory audit record with before/after values
+  PASS J-L. manual giving, corrections and audit rollback > L: if the audit write fails, the financial change is rolled back
+  PASS E. a partner can only access their own information > another user sees none of Grace's giving, receipts, statements or commitments
+  PASS E. a partner can only access their own information > a non-partner cannot open the partner portal
+  PASS M. unauthorised users cannot reach restricted administrative functions > every listed admin handler declares exactly the permission we expect
+  PASS M. unauthorised users cannot reach restricted administrative functions > the real guard denies a user without the role, denies the wrong role, and admits the right role
+  PASS M. unauthorised users cannot reach restricted administrative functions > a route needing SEVERAL permissions requires ALL of them (holding only one is not enough)
+  PASS M. unauthorised users cannot reach restricted administrative functions > a route with NO declared permission is denied rather than left open
+  PASS M. unauthorised users cannot reach restricted administrative functions > permission checks are not cached across role changes: revoking a role takes effect on the next request
+  PASS N. event registration > enforces capacity, duplicates and cancellation
+  PASS N. event registration > refuses closed events, passed deadlines and unknown events
+  PASS O. CMS-managed content appears correctly on the public website > follows draft -> review -> approval/publication with the right permissions, and appears/disappears publicly
+  PASS O. CMS-managed content appears correctly on the public website > rejects fields a client must not set (status, ids) and unauthorised writers
+  PASS O. CMS-managed content appears correctly on the public website > testimonies need consent before publication; members-only resources stay out of public lists
+
+RESULT: 199 passed, 0 failed, 199 total

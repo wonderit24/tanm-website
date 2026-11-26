@@ -1,0 +1,614 @@
+# React server-render suite (fixture API; next/link + next/navigation stand-ins)
+
+# home (with content)
+  PASS home (with content): renders without throwing
+  PASS home (with content): shows "Raise a flame"
+  PASS home (with content): shows "Youth Camp"
+  PASS home (with content): shows "Teens Choir"
+  PASS home (with content): shows "Fire Falls"
+  PASS home (with content): shows "A. Teen"
+  PASS home (with content): shows "brand-strip"
+  PASS home (with content): shows "Skip to content"
+  PASS home (with content): no "undefined" text
+  PASS home (with content): no "[object Object]" / NaN
+  PASS home (with content): no javascript: links
+  PASS home (with content): hostile input is HTML-escaped
+  PASS home (with content): every <img> has alt (0 img)
+  PASS home (with content): every form control has a label (0 controls)
+  PASS home (with content): no empty/# links (20 links)
+
+# hero buttons keep readable text colours
+  PASS hero "Find an event" (white card) sets its own dark text colour
+  PASS yellow Give buttons use dark ink
+  PASS no button uses the text-red as a background (dark-mode contrast)
+
+# about
+  PASS about: renders without throwing
+  PASS about: shows "About us"
+  PASS about: shows "Pastor Ada"
+  PASS about: shows "Who?"
+  PASS about: no "undefined" text
+  PASS about: no "[object Object]" / NaN
+  PASS about: no javascript: links
+  PASS about: hostile input is HTML-escaped
+  PASS about: every <img> has alt (0 img)
+  PASS about: every form control has a label (0 controls)
+  PASS about: no empty/# links (0 links)
+
+# ministries
+  PASS ministries: renders without throwing
+  PASS ministries: shows "Teens Choir"
+  PASS ministries: no "undefined" text
+  PASS ministries: no "[object Object]" / NaN
+  PASS ministries: no javascript: links
+  PASS ministries: hostile input is HTML-escaped
+  PASS ministries: every <img> has alt (0 img)
+  PASS ministries: every form control has a label (0 controls)
+  PASS ministries: no empty/# links (1 links)
+
+# ministry detail
+  PASS ministry detail: renders without throwing
+  PASS ministry detail: shows "Teens Choir"
+  PASS ministry detail: no "undefined" text
+  PASS ministry detail: no "[object Object]" / NaN
+  PASS ministry detail: no javascript: links
+  PASS ministry detail: hostile input is HTML-escaped
+  PASS ministry detail: every <img> has alt (0 img)
+  PASS ministry detail: every form control has a label (0 controls)
+  PASS ministry detail: no empty/# links (2 links)
+
+# events
+  PASS events: renders without throwing
+  PASS events: shows "Youth Camp"
+  PASS events: shows "Warri"
+  PASS events: no "undefined" text
+  PASS events: no "[object Object]" / NaN
+  PASS events: no javascript: links
+  PASS events: hostile input is HTML-escaped
+  PASS events: every <img> has alt (0 img)
+  PASS events: every form control has a label (2 controls)
+  PASS events: no empty/# links (1 links)
+
+# event detail (content hub)
+  PASS event detail (content hub): renders without throwing
+  PASS event detail (content hub): shows "Youth Camp"
+  PASS event detail (content hub): shows "Warri"
+  PASS event detail (content hub): shows "Fire Falls"
+  PASS event detail (content hub): shows "A. Teen"
+  PASS event detail (content hub): no "undefined" text
+  PASS event detail (content hub): no "[object Object]" / NaN
+  PASS event detail (content hub): no javascript: links
+  PASS event detail (content hub): hostile input is HTML-escaped
+  PASS event detail (content hub): every <img> has alt (0 img)
+  PASS event detail (content hub): every form control has a label (0 controls)
+  PASS event detail (content hub): no empty/# links (2 links)
+
+# media
+  PASS media: renders without throwing
+  PASS media: shows "Fire Falls"
+  PASS media: shows "Pastor Ada"
+  PASS media: no "undefined" text
+  PASS media: no "[object Object]" / NaN
+  PASS media: no javascript: links
+  PASS media: hostile input is HTML-escaped
+  PASS media: every <img> has alt (0 img)
+  PASS media: every form control has a label (2 controls)
+  PASS media: no empty/# links (1 links)
+
+# media detail (YouTube embed)
+  PASS media detail (YouTube embed): renders without throwing
+  PASS media detail (YouTube embed): shows "youtube-nocookie.com/embed/abcdefghijk"
+  PASS media detail (YouTube embed): shows "Acts 2"
+  PASS media detail (YouTube embed): no "undefined" text
+  PASS media detail (YouTube embed): no "[object Object]" / NaN
+  PASS media detail (YouTube embed): no javascript: links
+  PASS media detail (YouTube embed): hostile input is HTML-escaped
+  PASS media detail (YouTube embed): every <img> has alt (0 img)
+  PASS media detail (YouTube embed): every form control has a label (0 controls)
+  PASS media detail (YouTube embed): no empty/# links (2 links)
+
+# resources
+  PASS resources: renders without throwing
+  PASS resources: shows "Study Guide"
+  PASS resources: no "undefined" text
+  PASS resources: no "[object Object]" / NaN
+  PASS resources: no javascript: links
+  PASS resources: hostile input is HTML-escaped
+  PASS resources: every <img> has alt (0 img)
+  PASS resources: every form control has a label (2 controls)
+  PASS resources: no empty/# links (2 links)
+
+# resource detail
+  PASS resource detail: renders without throwing
+  PASS resource detail: shows "Study Guide"
+  PASS resource detail: no "undefined" text
+  PASS resource detail: no "[object Object]" / NaN
+  PASS resource detail: no javascript: links
+  PASS resource detail: hostile input is HTML-escaped
+  PASS resource detail: every <img> has alt (0 img)
+  PASS resource detail: every form control has a label (0 controls)
+  PASS resource detail: no empty/# links (0 links)
+
+# campaigns
+  PASS campaigns: renders without throwing
+  PASS campaigns: shows "Harvest"
+  PASS campaigns: no "undefined" text
+  PASS campaigns: no "[object Object]" / NaN
+  PASS campaigns: no javascript: links
+  PASS campaigns: hostile input is HTML-escaped
+  PASS campaigns: every <img> has alt (0 img)
+  PASS campaigns: every form control has a label (0 controls)
+  PASS campaigns: no empty/# links (1 links)
+
+# campaign hub
+  PASS campaign hub: renders without throwing
+  PASS campaign hub: shows "Harvest"
+  PASS campaign hub: shows "Youth Camp"
+  PASS campaign hub: shows "Fire Falls"
+  PASS campaign hub: shows "A. Teen"
+  PASS campaign hub: no "undefined" text
+  PASS campaign hub: no "[object Object]" / NaN
+  PASS campaign hub: no javascript: links
+  PASS campaign hub: hostile input is HTML-escaped
+  PASS campaign hub: every <img> has alt (0 img)
+  PASS campaign hub: every form control has a label (0 controls)
+  PASS campaign hub: no empty/# links (3 links)
+
+# series
+  PASS series: renders without throwing
+  PASS series: shows "Aflame"
+  PASS series: no "undefined" text
+  PASS series: no "[object Object]" / NaN
+  PASS series: no javascript: links
+  PASS series: hostile input is HTML-escaped
+  PASS series: every <img> has alt (0 img)
+  PASS series: every form control has a label (0 controls)
+  PASS series: no empty/# links (1 links)
+
+# series hub
+  PASS series hub: renders without throwing
+  PASS series hub: shows "Aflame"
+  PASS series hub: shows "Fire Falls"
+  PASS series hub: no "undefined" text
+  PASS series hub: no "[object Object]" / NaN
+  PASS series hub: no javascript: links
+  PASS series hub: hostile input is HTML-escaped
+  PASS series hub: every <img> has alt (0 img)
+  PASS series hub: every form control has a label (0 controls)
+  PASS series hub: no empty/# links (2 links)
+
+# testimonies
+  PASS testimonies: renders without throwing
+  PASS testimonies: shows "Healed"
+  PASS testimonies: shows "A. Teen"
+  PASS testimonies: no "undefined" text
+  PASS testimonies: no "[object Object]" / NaN
+  PASS testimonies: no javascript: links
+  PASS testimonies: hostile input is HTML-escaped
+  PASS testimonies: every <img> has alt (0 img)
+  PASS testimonies: every form control has a label (0 controls)
+  PASS testimonies: no empty/# links (0 links)
+
+# search results
+  PASS search results: renders without throwing
+  PASS search results: shows "Youth Camp"
+  PASS search results: shows "/events/youth-camp"
+  PASS search results: no "undefined" text
+  PASS search results: no "[object Object]" / NaN
+  PASS search results: no javascript: links
+  PASS search results: hostile input is HTML-escaped
+  PASS search results: every <img> has alt (0 img)
+  PASS search results: every form control has a label (1 controls)
+  PASS search results: no empty/# links (1 links)
+
+# search (too short)
+  PASS search (too short): renders without throwing
+  PASS search (too short): shows "at least two characters"
+  PASS search (too short): no "undefined" text
+  PASS search (too short): no "[object Object]" / NaN
+  PASS search (too short): no javascript: links
+  PASS search (too short): hostile input is HTML-escaped
+  PASS search (too short): every <img> has alt (0 img)
+  PASS search (too short): every form control has a label (1 controls)
+  PASS search (too short): no empty/# links (0 links)
+
+# cms page
+  PASS cms page: renders without throwing
+  PASS cms page: shows "About us"
+  PASS cms page: shows "We are TANM"
+  PASS cms page: no "undefined" text
+  PASS cms page: no "[object Object]" / NaN
+  PASS cms page: no javascript: links
+  PASS cms page: hostile input is HTML-escaped
+  PASS cms page: every <img> has alt (0 img)
+  PASS cms page: every form control has a label (0 controls)
+  PASS cms page: no empty/# links (0 links)
+
+# missing content -> 404 (not a crash)
+  PASS ministries/[slug]/page.tsx: unknown slug triggers notFound()
+  PASS events/[slug]/page.tsx: unknown slug triggers notFound()
+  PASS media/[slug]/page.tsx: unknown slug triggers notFound()
+  PASS resources/[slug]/page.tsx: unknown slug triggers notFound()
+  PASS p/[slug]/page.tsx: unknown slug triggers notFound()
+  PASS campaigns/[slug]/page.tsx: unknown slug triggers notFound()
+
+# API unreachable -> graceful empty states (no crash)
+  PASS home: renders a page while the API is down
+  PASS about: renders a page while the API is down
+  PASS ministries: renders a page while the API is down
+  PASS events: renders a page while the API is down
+  PASS media: renders a page while the API is down
+  PASS resources: renders a page while the API is down
+  PASS campaigns: renders a page while the API is down
+  PASS testimonies: renders a page while the API is down
+  PASS search: renders a page while the API is down
+
+# client pages: first render (loading/empty state) does not crash
+
+# login
+  PASS login: renders without throwing
+  PASS login: no "undefined" text
+  PASS login: no "[object Object]" / NaN
+  PASS login: no javascript: links
+  PASS login: hostile input is HTML-escaped
+  PASS login: every <img> has alt (0 img)
+  PASS login: every form control has a label (2 controls)
+  PASS login: no empty/# links (2 links)
+
+# register
+  PASS register: renders without throwing
+  PASS register: no "undefined" text
+  PASS register: no "[object Object]" / NaN
+  PASS register: no javascript: links
+  PASS register: hostile input is HTML-escaped
+  PASS register: every <img> has alt (0 img)
+  PASS register: every form control has a label (4 controls)
+  PASS register: no empty/# links (1 links)
+
+# forgot-password
+  PASS forgot-password: renders without throwing
+  PASS forgot-password: no "undefined" text
+  PASS forgot-password: no "[object Object]" / NaN
+  PASS forgot-password: no javascript: links
+  PASS forgot-password: hostile input is HTML-escaped
+  PASS forgot-password: every <img> has alt (0 img)
+  PASS forgot-password: every form control has a label (1 controls)
+  PASS forgot-password: no empty/# links (0 links)
+
+# reset-password
+  PASS reset-password: renders without throwing
+  PASS reset-password: no "undefined" text
+  PASS reset-password: no "[object Object]" / NaN
+  PASS reset-password: no javascript: links
+  PASS reset-password: hostile input is HTML-escaped
+  PASS reset-password: every <img> has alt (0 img)
+  PASS reset-password: every form control has a label (1 controls)
+  PASS reset-password: no empty/# links (0 links)
+
+# contact
+  PASS contact: renders without throwing
+  PASS contact: no "undefined" text
+  PASS contact: no "[object Object]" / NaN
+  PASS contact: no javascript: links
+  PASS contact: hostile input is HTML-escaped
+  PASS contact: every <img> has alt (0 img)
+  PASS contact: every form control has a label (5 controls)
+  PASS contact: no empty/# links (0 links)
+
+# partnership
+  PASS partnership: renders without throwing
+  PASS partnership: no "undefined" text
+  PASS partnership: no "[object Object]" / NaN
+  PASS partnership: no javascript: links
+  PASS partnership: hostile input is HTML-escaped
+  PASS partnership: every <img> has alt (0 img)
+  PASS partnership: every form control has a label (0 controls)
+  PASS partnership: no empty/# links (1 links)
+
+# give
+  PASS give: renders without throwing
+  PASS give: no "undefined" text
+  PASS give: no "[object Object]" / NaN
+  PASS give: no javascript: links
+  PASS give: hostile input is HTML-escaped
+  PASS give: every <img> has alt (0 img)
+  PASS give: every form control has a label (5 controls)
+  PASS give: no empty/# links (1 links)
+
+# give/complete
+  PASS give/complete: renders without throwing
+  PASS give/complete: no "undefined" text
+  PASS give/complete: no "[object Object]" / NaN
+  PASS give/complete: no javascript: links
+  PASS give/complete: hostile input is HTML-escaped
+  PASS give/complete: every <img> has alt (0 img)
+  PASS give/complete: every form control has a label (0 controls)
+  PASS give/complete: no empty/# links (0 links)
+
+# give/record
+  PASS give/record: renders without throwing
+  PASS give/record: no "undefined" text
+  PASS give/record: no "[object Object]" / NaN
+  PASS give/record: no javascript: links
+  PASS give/record: hostile input is HTML-escaped
+  PASS give/record: every <img> has alt (0 img)
+  PASS give/record: every form control has a label (0 controls)
+  PASS give/record: no empty/# links (0 links)
+
+# account
+  PASS account: renders without throwing
+  PASS account: no "undefined" text
+  PASS account: no "[object Object]" / NaN
+  PASS account: no javascript: links
+  PASS account: hostile input is HTML-escaped
+  PASS account: every <img> has alt (0 img)
+  PASS account: every form control has a label (0 controls)
+  PASS account: no empty/# links (0 links)
+
+# partner
+  PASS partner: renders without throwing
+  PASS partner: no "undefined" text
+  PASS partner: no "[object Object]" / NaN
+  PASS partner: no javascript: links
+  PASS partner: hostile input is HTML-escaped
+  PASS partner: every <img> has alt (0 img)
+  PASS partner: every form control has a label (0 controls)
+  PASS partner: no empty/# links (1 links)
+
+# partner/giving
+  PASS partner/giving: renders without throwing
+  PASS partner/giving: no "undefined" text
+  PASS partner/giving: no "[object Object]" / NaN
+  PASS partner/giving: no javascript: links
+  PASS partner/giving: hostile input is HTML-escaped
+  PASS partner/giving: every <img> has alt (0 img)
+  PASS partner/giving: every form control has a label (0 controls)
+  PASS partner/giving: no empty/# links (0 links)
+
+# admin dashboard
+  PASS admin dashboard: renders without throwing
+  PASS admin dashboard: no "undefined" text
+  PASS admin dashboard: no "[object Object]" / NaN
+  PASS admin dashboard: no javascript: links
+  PASS admin dashboard: hostile input is HTML-escaped
+  PASS admin dashboard: every <img> has alt (0 img)
+  PASS admin dashboard: every form control has a label (0 controls)
+  PASS admin dashboard: no empty/# links (0 links)
+
+# admin users
+  PASS admin users: renders without throwing
+  PASS admin users: no "undefined" text
+  PASS admin users: no "[object Object]" / NaN
+  PASS admin users: no javascript: links
+  PASS admin users: hostile input is HTML-escaped
+  PASS admin users: every <img> has alt (0 img)
+  PASS admin users: every form control has a label (1 controls)
+  PASS admin users: no empty/# links (0 links)
+
+# admin partnership
+  PASS admin partnership: renders without throwing
+  PASS admin partnership: no "undefined" text
+  PASS admin partnership: no "[object Object]" / NaN
+  PASS admin partnership: no javascript: links
+  PASS admin partnership: hostile input is HTML-escaped
+  PASS admin partnership: every <img> has alt (0 img)
+  PASS admin partnership: every form control has a label (1 controls)
+  PASS admin partnership: no empty/# links (0 links)
+
+# admin giving
+  PASS admin giving: renders without throwing
+  PASS admin giving: no "undefined" text
+  PASS admin giving: no "[object Object]" / NaN
+  PASS admin giving: no javascript: links
+  PASS admin giving: hostile input is HTML-escaped
+  PASS admin giving: every <img> has alt (0 img)
+  PASS admin giving: every form control has a label (0 controls)
+  PASS admin giving: no empty/# links (0 links)
+
+# admin reports
+  PASS admin reports: renders without throwing
+  PASS admin reports: no "undefined" text
+  PASS admin reports: no "[object Object]" / NaN
+  PASS admin reports: no javascript: links
+  PASS admin reports: hostile input is HTML-escaped
+  PASS admin reports: every <img> has alt (0 img)
+  PASS admin reports: every form control has a label (0 controls)
+  PASS admin reports: no empty/# links (0 links)
+
+# admin audit
+  PASS admin audit: renders without throwing
+  PASS admin audit: no "undefined" text
+  PASS admin audit: no "[object Object]" / NaN
+  PASS admin audit: no javascript: links
+  PASS admin audit: hostile input is HTML-escaped
+  PASS admin audit: every <img> has alt (0 img)
+  PASS admin audit: every form control has a label (2 controls)
+  PASS admin audit: no empty/# links (0 links)
+
+# admin settings
+  PASS admin settings: renders without throwing
+  PASS admin settings: no "undefined" text
+  PASS admin settings: no "[object Object]" / NaN
+  PASS admin settings: no javascript: links
+  PASS admin settings: hostile input is HTML-escaped
+  PASS admin settings: every <img> has alt (0 img)
+  PASS admin settings: every form control has a label (0 controls)
+  PASS admin settings: no empty/# links (0 links)
+
+# admin notifications
+  PASS admin notifications: renders without throwing
+  PASS admin notifications: no "undefined" text
+  PASS admin notifications: no "[object Object]" / NaN
+  PASS admin notifications: no javascript: links
+  PASS admin notifications: hostile input is HTML-escaped
+  PASS admin notifications: every <img> has alt (0 img)
+  PASS admin notifications: every form control has a label (4 controls)
+  PASS admin notifications: no empty/# links (0 links)
+
+# admin contact
+  PASS admin contact: renders without throwing
+  PASS admin contact: no "undefined" text
+  PASS admin contact: no "[object Object]" / NaN
+  PASS admin contact: no javascript: links
+  PASS admin contact: hostile input is HTML-escaped
+  PASS admin contact: every <img> has alt (0 img)
+  PASS admin contact: every form control has a label (0 controls)
+  PASS admin contact: no empty/# links (0 links)
+
+# admin content manager (media)
+  PASS admin content manager (media): renders without throwing
+  PASS admin content manager (media): shows "New "
+  PASS admin content manager (media): no "undefined" text
+  PASS admin content manager (media): no "[object Object]" / NaN
+  PASS admin content manager (media): no javascript: links
+  PASS admin content manager (media): hostile input is HTML-escaped
+  PASS admin content manager (media): every <img> has alt (0 img)
+  PASS admin content manager (media): every form control has a label (2 controls)
+  PASS admin content manager (media): no empty/# links (0 links)
+
+# admin content manager (events)
+  PASS admin content manager (events): renders without throwing
+  PASS admin content manager (events): shows "New "
+  PASS admin content manager (events): no "undefined" text
+  PASS admin content manager (events): no "[object Object]" / NaN
+  PASS admin content manager (events): no javascript: links
+  PASS admin content manager (events): hostile input is HTML-escaped
+  PASS admin content manager (events): every <img> has alt (0 img)
+  PASS admin content manager (events): every form control has a label (2 controls)
+  PASS admin content manager (events): no empty/# links (0 links)
+
+# admin content manager (resources)
+  PASS admin content manager (resources): renders without throwing
+  PASS admin content manager (resources): shows "New "
+  PASS admin content manager (resources): no "undefined" text
+  PASS admin content manager (resources): no "[object Object]" / NaN
+  PASS admin content manager (resources): no javascript: links
+  PASS admin content manager (resources): hostile input is HTML-escaped
+  PASS admin content manager (resources): every <img> has alt (0 img)
+  PASS admin content manager (resources): every form control has a label (2 controls)
+  PASS admin content manager (resources): no empty/# links (0 links)
+
+# admin content manager (ministries)
+  PASS admin content manager (ministries): renders without throwing
+  PASS admin content manager (ministries): shows "New "
+  PASS admin content manager (ministries): no "undefined" text
+  PASS admin content manager (ministries): no "[object Object]" / NaN
+  PASS admin content manager (ministries): no javascript: links
+  PASS admin content manager (ministries): hostile input is HTML-escaped
+  PASS admin content manager (ministries): every <img> has alt (0 img)
+  PASS admin content manager (ministries): every form control has a label (1 controls)
+  PASS admin content manager (ministries): no empty/# links (0 links)
+
+# admin content manager (testimonies)
+  PASS admin content manager (testimonies): renders without throwing
+  PASS admin content manager (testimonies): shows "New "
+  PASS admin content manager (testimonies): no "undefined" text
+  PASS admin content manager (testimonies): no "[object Object]" / NaN
+  PASS admin content manager (testimonies): no javascript: links
+  PASS admin content manager (testimonies): hostile input is HTML-escaped
+  PASS admin content manager (testimonies): every <img> has alt (0 img)
+  PASS admin content manager (testimonies): every form control has a label (2 controls)
+  PASS admin content manager (testimonies): no empty/# links (0 links)
+
+# admin content manager (pages)
+  PASS admin content manager (pages): renders without throwing
+  PASS admin content manager (pages): shows "New "
+  PASS admin content manager (pages): no "undefined" text
+  PASS admin content manager (pages): no "[object Object]" / NaN
+  PASS admin content manager (pages): no javascript: links
+  PASS admin content manager (pages): hostile input is HTML-escaped
+  PASS admin content manager (pages): every <img> has alt (0 img)
+  PASS admin content manager (pages): every form control has a label (2 controls)
+  PASS admin content manager (pages): no empty/# links (0 links)
+
+# admin content manager (faqs)
+  PASS admin content manager (faqs): renders without throwing
+  PASS admin content manager (faqs): shows "New "
+  PASS admin content manager (faqs): no "undefined" text
+  PASS admin content manager (faqs): no "[object Object]" / NaN
+  PASS admin content manager (faqs): no javascript: links
+  PASS admin content manager (faqs): hostile input is HTML-escaped
+  PASS admin content manager (faqs): every <img> has alt (0 img)
+  PASS admin content manager (faqs): every form control has a label (1 controls)
+  PASS admin content manager (faqs): no empty/# links (0 links)
+
+# admin content manager (leadership)
+  PASS admin content manager (leadership): renders without throwing
+  PASS admin content manager (leadership): shows "New "
+  PASS admin content manager (leadership): no "undefined" text
+  PASS admin content manager (leadership): no "[object Object]" / NaN
+  PASS admin content manager (leadership): no javascript: links
+  PASS admin content manager (leadership): hostile input is HTML-escaped
+  PASS admin content manager (leadership): every <img> has alt (0 img)
+  PASS admin content manager (leadership): every form control has a label (1 controls)
+  PASS admin content manager (leadership): no empty/# links (0 links)
+
+# admin content manager (sections)
+  PASS admin content manager (sections): renders without throwing
+  PASS admin content manager (sections): shows "New "
+  PASS admin content manager (sections): no "undefined" text
+  PASS admin content manager (sections): no "[object Object]" / NaN
+  PASS admin content manager (sections): no javascript: links
+  PASS admin content manager (sections): hostile input is HTML-escaped
+  PASS admin content manager (sections): every <img> has alt (0 img)
+  PASS admin content manager (sections): every form control has a label (1 controls)
+  PASS admin content manager (sections): no empty/# links (0 links)
+
+# admin content manager (announcements)
+  PASS admin content manager (announcements): renders without throwing
+  PASS admin content manager (announcements): shows "New "
+  PASS admin content manager (announcements): no "undefined" text
+  PASS admin content manager (announcements): no "[object Object]" / NaN
+  PASS admin content manager (announcements): no javascript: links
+  PASS admin content manager (announcements): hostile input is HTML-escaped
+  PASS admin content manager (announcements): every <img> has alt (0 img)
+  PASS admin content manager (announcements): every form control has a label (2 controls)
+  PASS admin content manager (announcements): no empty/# links (0 links)
+
+# admin content manager (campaigns)
+  PASS admin content manager (campaigns): renders without throwing
+  PASS admin content manager (campaigns): shows "New "
+  PASS admin content manager (campaigns): no "undefined" text
+  PASS admin content manager (campaigns): no "[object Object]" / NaN
+  PASS admin content manager (campaigns): no javascript: links
+  PASS admin content manager (campaigns): hostile input is HTML-escaped
+  PASS admin content manager (campaigns): every <img> has alt (0 img)
+  PASS admin content manager (campaigns): every form control has a label (2 controls)
+  PASS admin content manager (campaigns): no empty/# links (0 links)
+
+# admin content manager (series)
+  PASS admin content manager (series): renders without throwing
+  PASS admin content manager (series): shows "New "
+  PASS admin content manager (series): no "undefined" text
+  PASS admin content manager (series): no "[object Object]" / NaN
+  PASS admin content manager (series): no javascript: links
+  PASS admin content manager (series): hostile input is HTML-escaped
+  PASS admin content manager (series): every <img> has alt (0 img)
+  PASS admin content manager (series): every form control has a label (2 controls)
+  PASS admin content manager (series): no empty/# links (0 links)
+
+# admin content manager (unknown type)
+  PASS admin content manager (unknown type): renders without throwing
+  PASS admin content manager (unknown type): shows "Unknown content type"
+  PASS admin content manager (unknown type): no "undefined" text
+  PASS admin content manager (unknown type): no "[object Object]" / NaN
+  PASS admin content manager (unknown type): no javascript: links
+  PASS admin content manager (unknown type): hostile input is HTML-escaped
+  PASS admin content manager (unknown type): every <img> has alt (0 img)
+  PASS admin content manager (unknown type): every form control has a label (0 controls)
+  PASS admin content manager (unknown type): no empty/# links (0 links)
+
+# login/register forms expose labelled fields
+  PASS login/page.tsx: has "Email" field
+  PASS login/page.tsx: has "Password" field
+  PASS register/page.tsx: has "First name" field
+  PASS register/page.tsx: has "Last name" field
+  PASS register/page.tsx: has "Email" field
+  PASS register/page.tsx: has "Password" field
+  PASS contact/page.tsx: has "Your name" field
+  PASS contact/page.tsx: has "Email" field
+  PASS contact/page.tsx: has "Message" field
+  PASS give/page.tsx: has "Custom amount" field
+  PASS give/page.tsx: has "I want to give toward" field
+
+RESULT: 497 passed, 0 failed, 497 total

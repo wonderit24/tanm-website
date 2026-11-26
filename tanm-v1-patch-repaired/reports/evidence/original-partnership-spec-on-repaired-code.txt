@@ -1,0 +1,14 @@
+# src/partnership/partnership.service.spec.ts
+  PASS PartnershipService review > moves a submitted application into review without creating a partner
+  PASS PartnershipService review > creates a partner when an application is approved
+  PASS PartnershipService review > rejects a review when the application does not exist
+  PASS PartnershipService review > rejects an invalid transition from APPROVED
+  PASS PartnershipService review > propagates partner creation errors so the transaction can roll back
+
+# src/partnership/partnership.workflow.spec.ts
+  PASS partnership: submission > creates a SUBMITTED application with an audit entry and a notification, atomically
+  PASS partnership: submission > refuses a second active application, even when submitted simultaneously
+  PASS partnership: submission > a declined applicant may apply again
+  PASS partnership: submission > if the audit entry fails, no application exists and no email is sent
+  PASS partnership: review transitions > approval creates exactly one partner, records reviewer, audit and notification, and emails after commit
+  PASS partnership: review transitions > allowed non-final transitions do not create a partner
